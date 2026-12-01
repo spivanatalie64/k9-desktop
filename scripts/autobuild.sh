@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Where the staged build lands. Defined up here because $REPO is first read by
+# the icon-rebrand block well before the rsync at the end; under `set -u` an
+# unset variable aborts the run (issue #12).
+REPO="${GITHUB_WORKSPACE:-/home/natalie/.ai/.src/k9-desktop}"
+
 # Determine latest Thunderbird ESR version
 ESR=$(curl -s https://product-details.mozilla.org/1.0/thunderbird_versions.json \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['THUNDERBIRD_ESR'])")
@@ -196,7 +201,6 @@ BRANDJS
 fi
 
 # Copy stage into repo root (overwrite)
-REPO="${GITHUB_WORKSPACE:-/home/natalie/.ai/.src/k9-desktop}"
 rsync -a --delete --exclude='.git' --exclude='.github' --exclude='scripts' --exclude='.gitattributes' --exclude='.gitignore' "$STAGE/" "$REPO/"
 
 cd "$REPO"
