@@ -192,7 +192,6 @@ BRANDJS
   fi
   # Repack omni.ja
   (cd "$OMNI_TMP" && zip -qr -0 "$STAGE/omni.ja" . )
-  cp -f "$STAGE/omni.ja" omni.ja
   rm -rf "$OMNI_TMP"
 fi
 
