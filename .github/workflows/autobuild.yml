@@ -82,7 +82,7 @@ jobs:
           ESR=$(curl -s https://product-details.mozilla.org/1.0/thunderbird_versions.json | python3 -c "import sys,json; print(json.load(sys.stdin)['THUNDERBIRD_ESR'])")
           VER="${ESR%esr}"
           TAG="v${VER}"
-          COMMIT=$(git rev-parse "$TAG" 2>/dev/null || git rev-parse HEAD)
+          COMMIT=$(git rev-list -n 1 "$TAG" 2>/dev/null || git rev-parse HEAD)
           echo "Syncing FlatFree to $TAG ($COMMIT)"
           TOKEN="${FLATFREE_PAT:-$GH_TOKEN}"
           # Try to update FlatFree manifest if we have push access
@@ -90,17 +90,17 @@ jobs:
           if git clone "https://x-access-token:${TOKEN}@github.com/spivanatalie64/FlatFree.git" "$TMP/FlatFree" 2>/dev/null; then
             MANIFEST="$TMP/FlatFree/org.acreetionos.K9Desktop/org.acreetionos.K9Desktop.json"
             if [ -f "$MANIFEST" ]; then
-              python3 - <<PY
-          import json, pathlib
-          p = pathlib.Path("$MANIFEST")
+              MANIFEST="$MANIFEST" TAG="$TAG" COMMIT="$COMMIT" python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path(os.environ["MANIFEST"])
           d = json.loads(p.read_text())
           for m in d.get("modules", []):
               for s in m.get("sources", []):
                   if s.get("url","").endswith("k9-desktop.git"):
-                      s["tag"] = "$TAG"
-                      s["commit"] = "$COMMIT"
+                      s["tag"] = os.environ["TAG"]
+                      s["commit"] = os.environ["COMMIT"]
           p.write_text(json.dumps(d, indent=4) + "\n")
-          print("Updated manifest to $TAG")
+          print("Updated manifest to " + os.environ["TAG"])
           PY
               git -C "$TMP/FlatFree" config user.name "k9-desktop"
               git -C "$TMP/FlatFree" config user.email "k9-desktop@acreetionos.org"
