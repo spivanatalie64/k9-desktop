@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+REPO="${REPO:-${GITHUB_WORKSPACE:-/home/natalie/.ai/.src/k9-desktop}}"
 
 # Determine latest Thunderbird ESR version
 ESR=$(curl -s https://product-details.mozilla.org/1.0/thunderbird_versions.json \
@@ -196,7 +197,6 @@ BRANDJS
 fi
 
 # Copy stage into repo root (overwrite)
-REPO="${GITHUB_WORKSPACE:-/home/natalie/.ai/.src/k9-desktop}"
 rsync -a --delete --exclude='.git' --exclude='.github' --exclude='scripts' --exclude='.gitattributes' --exclude='.gitignore' "$STAGE/" "$REPO/"
 
 cd "$REPO"
