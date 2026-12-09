@@ -1607,8 +1607,6 @@
     "genai.chatbot.contextmenu_remove": true,
     "genai.chatbot.enabled": true,
     "genai.chatbot.keyboard_shortcut": true,
-    "genai.chatbot.length_disclaimer": true,
-    "genai.chatbot.length_disclaimer_dismissed": true,
     "genai.chatbot.menu": true,
     "genai.chatbot.onboarding_close": true,
     "genai.chatbot.onboarding_finish": true,
